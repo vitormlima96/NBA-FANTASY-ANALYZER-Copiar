@@ -1,0 +1,45 @@
+﻿name: NBA Fantasy Analyzer
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 08h, 13h e 18h no horario de Brasilia (UTC-3)
+    - cron: "0 11,16,21 * * *"
+
+concurrency:
+  group: nba-fantasy-analyzer
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Executar analise e enviar Telegram
+        env:
+          ESPN_LEAGUE_ID: "41791233"
+          ESPN_SEASON: "2027"
+          ESPN_TEAM_ID: "1"
+          TEAM_NAME: "Coringas do Gansola"
+          TIMEZONE: "America/Sao_Paulo"
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONUTF8: "1"
+        run: python send_weekly_telegram.py
